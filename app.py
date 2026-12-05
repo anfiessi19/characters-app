@@ -12,16 +12,14 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-# ---------------------------------------------------------------- налаштування
 BASE_DIR = Path(__file__).parent
 MODEL_PATH = BASE_DIR / "characters_model.keras"
 EXAMPLES_DIR = BASE_DIR / "examples"
 
-IMG_SIZE = (299, 299)          # як у ДЗ №4
+IMG_SIZE = (299, 299)         
 MAX_FILE_MB = 5
 MIN_SIDE = 64
 
-# ПОРЯДОК ВАЖЛИВИЙ: так image_dataset_from_directory впорядкував класи в ДЗ №4
 CLASS_NAMES = ["armin", "eren", "levi", "mikasa"]
 CLASSES_UA = {
     "armin": "Армін Арлерт",
@@ -32,8 +30,6 @@ CLASSES_UA = {
 
 st.set_page_config(page_title="Хто це? Персонажі «Атаки титанів»", page_icon="🔍")
 
-
-# ------------------------------------------------------------------ допоміжне
 @st.cache_resource(show_spinner="Завантажую модель…")
 def load_model():
     model = keras.saving.load_model(MODEL_PATH, compile=False)
@@ -47,14 +43,14 @@ def read_image(data: bytes) -> Image.Image:
     if len(data) > MAX_FILE_MB * 1024 * 1024:
         raise ValueError(f"Файл завеликий (максимум {MAX_FILE_MB} МБ).")
     try:
-        Image.open(io.BytesIO(data)).verify()          # перевірка на пошкодження
+        Image.open(io.BytesIO(data)).verify()       
         img = Image.open(io.BytesIO(data))
         img.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ValueError("Не вдалося відкрити файл. Завантажте коректне зображення (JPG, PNG або WEBP).")
 
     img = ImageOps.exif_transpose(img)
-    if img.mode in ("RGBA", "LA", "P"):                # прозорий фон → білий
+    if img.mode in ("RGBA", "LA", "P"):               
         img = img.convert("RGBA")
         bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
         img = Image.alpha_composite(bg, img)
@@ -66,14 +62,10 @@ def read_image(data: bytes) -> Image.Image:
 
 
 def predict(model, img: Image.Image) -> np.ndarray:
-    # те саме, що keras.utils.load_img(..., keep_aspect_ratio=True) у ДЗ №4:
-    # центральне обрізання + білінійна інтерполяція, пікселі 0–255
     fitted = ImageOps.fit(img, IMG_SIZE, Image.Resampling.BILINEAR)
     x = np.asarray(fitted, dtype="float32")[None]
     return model.predict(x, verbose=0)[0]
 
-
-# ------------------------------------------------------------------ інтерфейс
 st.title("🔍 Хто це? Розпізнавання персонажів")
 st.write(
     "Завантажте зображення одного з героїв аніме «Атака титанів», і нейронна мережа "
@@ -143,7 +135,6 @@ if image is None:
     st.info("Очікую на зображення 👆")
     st.stop()
 
-# ------------------------------------------------------------------ результат
 col_img, col_res = st.columns(2)
 with col_img:
     st.image(image, caption=source_name)
