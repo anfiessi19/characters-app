@@ -50,7 +50,7 @@ Streamlit-додаток, який за зображенням визначає 
 
 ```bash
 git clone https://github.com/ВАШ-ЛОГІН/НАЗВА-РЕПО.git
-cd НАЗВА-РЕПО
+cd characters-app
 pip install -r requirements.txt
 streamlit run app.py
 ```
